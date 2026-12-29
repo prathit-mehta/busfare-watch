@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10243a">
+<link rel="manifest" href="/static/manifest.json">
+<title>BusFare Watch</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f9;color:#182638;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#10243a;color:white;padding:25px 18px 30px}header h1{margin:0;font-size:27px}header p{margin:6px 0 0;color:#d3deea}
+main{max-width:760px;margin:auto;padding:16px}.card{background:white;border-radius:16px;padding:17px;margin:0 0 15px;box-shadow:0 3px 14px #10243a0d}
+h2{font-size:19px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;font-weight:650;margin:0 0 5px}input{width:100%;padding:12px;border:1px solid #ccd5df;border-radius:9px;font-size:16px;background:#fff}
+.field{margin-bottom:11px}.wide{grid-column:1/-1}button{border:0;background:#087f8c;color:white;font-size:16px;font-weight:700;padding:13px 17px;border-radius:10px;width:100%}
+small,.muted{color:#657487}.fare{border-top:1px solid #e8edf2;padding:12px 0}.fare:first-of-type{border-top:0}.price{font-size:21px;font-weight:750;color:#087f8c}
+.pill{display:inline-block;background:#e8f5f5;color:#087f8c;padding:3px 8px;border-radius:20px;font-size:12px}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><h1>🚌 BusFare Watch</h1><p>Share a fare. Compare what travellers are paying.</p></header>
+<main>
+<section class="card">
+<h2>Submit a bus fare</h2>
+<form method="post" action="/submit">
+<div class="grid">
+<div class="field"><label>From</label><input name="origin" placeholder="e.g. Pune" required></div>
+<div class="field"><label>To</label><input name="destination" placeholder="e.g. Mumbai" required></div>
+<div class="field"><label>Travel date</label><input type="date" name="travel_date" required></div>
+<div class="field"><label>Fare (₹)</label><input type="number" name="fare" min="1" step="0.01" placeholder="e.g. 650" required></div>
+<div class="field"><label>Bus operator (optional)</label><input name="operator" placeholder="Operator name"></div>
+<div class="field"><label>Bus type (optional)</label><input name="bus_type" placeholder="AC Sleeper, Seater..."></div>
+<div class="wide"><button type="submit">Submit fare</button></div>
+</div>
+</form>
+<small>Enter the fare you personally saw. Submissions are not verified against RedBus.</small>
+</section>
+<section class="card">
+<h2>Find submitted fares</h2>
+<form method="get" action="/">
+<div class="grid">
+<div class="field"><label>From</label><input name="origin" value="{{ origin }}" placeholder="Any origin"></div>
+<div class="field"><label>To</label><input name="destination" value="{{ destination }}" placeholder="Any destination"></div>
+<div class="field wide"><label>Travel date</label><input type="date" name="travel_date" value="{{ travel_date }}"></div>
+<div class="wide"><button type="submit">Search fares</button></div>
+</div>
+</form>
+</section>
+<section class="card">
+<h2>Recent submissions <span class="pill">{{ fares|length }} shown</span></h2>
+{% if fares %}
+{% for f in fares %}
+<div class="fare">
+<div><strong>{{ f['origin'] }} → {{ f['destination'] }}</strong></div>
+<div class="price">₹{{ "%.0f"|format(f['fare']) }}</div>
+<div class="muted">{{ f['travel_date'] }}{% if f['operator'] %} · {{ f['operator'] }}{% endif %}{% if f['bus_type'] %} · {{ f['bus_type'] }}{% endif %}</div>
+</div>
+{% endfor %}
+{% else %}
+<p class="muted">No fares submitted yet. Be the first to add one.</p>
+{% endif %}
+</section>
+</main>
+</body></html>
